@@ -22,12 +22,14 @@ const avatarName = ref("Angie"); // TODO: use avatar name
 <style module lang="scss">
 .avatarAI {
   position: relative;
-  height: 500px;
+  height: 450px;
 }
 
 .avatarImg {
+  object-fit: cover;
+  object-position: top;
   width: 100%;
-  height: auto;
+  height: 100%;
   align-self: center;
   border-radius: 8px;
 }

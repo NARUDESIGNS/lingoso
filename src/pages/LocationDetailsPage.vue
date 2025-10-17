@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LogoNameVue from "@/components/LogoName.vue";
 import { countries } from "@/data/countries";
+import { useUserStore } from "@/store/useUserStore";
 import { LocationDetails } from "@/types/LocationDetails";
 import { findFlagUrlByIso2Code } from "country-flags-svg";
 import Button from "primevue/button";
@@ -10,7 +11,7 @@ import Textarea from "primevue/textarea";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 
-const username = ref("narudesigns");
+const username = computed(() => useUserStore().user?.username);
 const allCountries = computed(() =>
   countries.map((country) => ({
     name: country.name,
@@ -128,7 +129,7 @@ const logFormData = () => {
         Why are you traveling?
       </label>
       <Textarea
-        :class="$style.input"
+        :class="[$style.input, $style.textarea]"
         v-model="formData.travelReason"
         rows="3"
         cols="30"
@@ -178,11 +179,16 @@ const logFormData = () => {
   border: 1px solid var(--border-light);
   padding: var(--spacing-md);
   line-height: normal;
+  background: var(--bg);
 
   &:hover,
   &:focus {
     border-color: var(--border-dark);
   }
+}
+.textarea {
+  resize: vertical;
+  min-height: 90px;
 }
 
 .option {

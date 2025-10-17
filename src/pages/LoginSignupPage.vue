@@ -1,15 +1,74 @@
 <script setup lang="ts">
 import GoogleLogo from "@/assets/images/google-icon.svg";
 import LogoName from "@/components/LogoName.vue";
+import { supabase } from "@/db/supabaseClient";
+import { useUserStore } from "@/store/useUserStore";
 import Button from "primevue/button";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 
+declare global {
+  interface Window {
+    google: any;
+  }
+}
+
 const isAuthLoading = ref(false);
 const router = useRouter();
+const { updateUser } = useUserStore();
 
-const navigateToDetails = () => {
-  router.push("/location-details");
+// generate nonce to use for google id token sign-in
+const generateNonce = async (): Promise<string[]> => {
+  const nonce = btoa(
+    String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))
+  );
+  const encoder = new TextEncoder();
+  const encodedNonce = encoder.encode(nonce);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", encodedNonce);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hashedNonce = hashArray
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  return [nonce, hashedNonce];
+};
+
+const signInWithGoogle = async () => {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    isAuthLoading.value = true;
+    console.log("Initializing Google One Tap");
+    const [nonce, hashedNonce] = await generateNonce();
+    console.log("Nonce: ", nonce, hashedNonce); // use later...
+
+    window.google.accounts.id.initialize({
+      client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+      callback: async (response: any) => {
+        console.log(`Credential Response: ${response.credential}`);
+        const { data, error } = await supabase.auth.signInWithIdToken({
+          provider: "google",
+          token: response.credential,
+          // nonce,
+        });
+        console.log(`Error: ${error}`);
+        isAuthLoading.value = false;
+        if (data && !error) {
+          const { user_metadata: user } = data.user;
+          updateUser({
+            id: data.user.id,
+            email: user.email,
+            username: user.name.split(" ")[0],
+            avatarUrl: user.picture,
+          });
+          router.push("/location-details");
+        } else {
+          alert(error?.message || "Google sign-in failed");
+        }
+        isAuthLoading.value = false;
+      },
+      auto_select: true,
+      // nonce: hashedNonce,
+    });
+    window.google.accounts.id.prompt();
+  }
 };
 </script>
 
@@ -22,7 +81,7 @@ const navigateToDetails = () => {
       label="Continue with Google"
       :class="$style.btn"
       :loading="isAuthLoading"
-      @click="navigateToDetails"
+      @click="signInWithGoogle"
     >
       <template v-if="!isAuthLoading" #icon>
         <img
