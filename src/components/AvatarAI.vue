@@ -1,47 +1,48 @@
 <script setup lang="ts">
+import { useOpenAI } from "@/ai/openAI";
 import { useSimliClient } from "@/ai/simliClient";
 import MicIcon from "@/assets/icons/MicIcon.vue";
 import StopIcon from "@/assets/icons/StopIcon.vue";
-// import AvatarAIImage from "@/assets/images/avatar-img.png";
 import GlassButton from "@/components/GlassButton.vue";
 import { onMounted, onUnmounted, ref, useTemplateRef } from "vue";
 
 const videoRef = useTemplateRef<HTMLVideoElement>("videoRef");
 const audioRef = useTemplateRef<HTMLAudioElement>("audioRef");
 
-const { avatar, sendAudioData, start, stop, isConnected } = useSimliClient(
+const { avatar, sendAudioData, start, stop } = useSimliClient(
   videoRef,
   audioRef
 );
 
+// TODO: start Simli from here...
 onMounted(async () => {
+  start();
   console.log("AvatarAI mounted with avatar:", avatar.value);
+
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     sendAudioData(stream);
-    // listen(stream.getAudioTracks()[0]);
-    // const audioData = new Uint8Array(6000).fill(0);
-    // sendAudioData(audioData);
   } catch (error) {
     console.error("Error sending audio data:", error);
   }
 });
 
-const conversationHasStarted = ref(false);
-const handleConversation = () => {
-  // if (!isConnected.value) {
-  //   start();
-  // }
-  stop();
-  conversationHasStarted.value = !conversationHasStarted.value;
-  console.log(
-    `Conversation has ${conversationHasStarted.value ? "started" : "stopped"}`
-  );
-};
+const { startSession, closeSession } = useOpenAI();
 
-onMounted(() => {
-  start();
-});
+const conversationHasStarted = ref(false);
+const handleConversation = async () => {
+  conversationHasStarted.value = !conversationHasStarted.value;
+  try {
+    if (conversationHasStarted.value) {
+      await startSession();
+    } else {
+      closeSession();
+    }
+  } catch (e) {
+    console.error(e);
+    conversationHasStarted.value = false;
+  }
+};
 
 onUnmounted(() => {
   stop();
@@ -50,12 +51,6 @@ onUnmounted(() => {
 
 <template>
   <div :class="$style.avatarAI">
-    <!-- <img
-      v-if="!isConnected"
-      :class="$style.avatarImg"
-      :src="AvatarAIImage"
-      alt="Avatar AI Image"
-    /> -->
     <div :class="$style.avatarImg">
       <video ref="videoRef" autoPlay playsInline :class="$style.video"></video>
       <audio ref="audioRef" autoPlay></audio>

@@ -12,9 +12,11 @@
     "generateIcons": "npm run build:icons && node dist/generateVueIcons.js"
   },
   "dependencies": {
+    "@openai/agents": "^0.1.11",
     "@primeuix/themes": "^1.2.3",
     "@supabase/supabase-js": "^2.74.0",
     "country-flags-svg": "^2.0.0-beta.1",
+    "openai": "^6.6.0",
     "pinia": "^3.0.3",
     "primevue": "^4.3.9",
     "simli-client": "^1.2.15",

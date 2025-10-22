@@ -1,7 +1,7 @@
 export const avatars = [
   {
     name: "Angie",
-    faceId: "e022c4d9-61d6-4729-8378-b7be68f75cf7",
+    faceId: "99966f8a-b8b6-441d-9ccd-59241591641b",
     country: "US",
   },
   {
