@@ -17,6 +17,7 @@
     "country-flags-svg": "^2.0.0-beta.1",
     "pinia": "^3.0.3",
     "primevue": "^4.3.9",
+    "simli-client": "^1.2.15",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1"
   },

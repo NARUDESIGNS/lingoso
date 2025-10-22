@@ -41,7 +41,9 @@ const showDropdown = ref(false);
       </div>
       <UserAvatar @click="() => (showDropdown = !showDropdown)" />
       <div v-show="showDropdown" :class="$style.dropdownMenu">
-        <span :class="$style.userEmail">{{ user?.email || "" }}</span>
+        <span :class="$style.userEmail" :title="user?.email">{{
+          user?.email || ""
+        }}</span>
         <Button
           :class="$style.logoutBtn"
           :loading="isLoggingOut"
@@ -92,7 +94,8 @@ const showDropdown = ref(false);
   top: 70px;
   right: 0;
   background: var(--foreground);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 35px 50px 10px rgba(0, 0, 0, 0.2);
+  border: 0.4px solid var(--border-light);
   border-radius: 8px;
   padding: var(--spacing-md);
   display: flex;
@@ -122,11 +125,14 @@ const showDropdown = ref(false);
   font-size: 0.875rem;
   border-radius: 4px;
   width: 100%;
+  transition: 300ms ease;
 
   &:hover,
   &:focus {
-    outline: none;
-    border-color: white;
+    // outline: none;
+    border-color: var(--primary);
+    background-color: var(--bg);
+    color: var(--primary);
   }
 }
 </style>

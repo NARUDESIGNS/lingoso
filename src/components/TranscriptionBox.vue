@@ -29,5 +29,8 @@ const currentSpeaker = ref("You"); // You or Avatar Name
 .transcriptionText {
   font-size: 0.875rem;
   color: var(--text-light);
+  max-height: 70px;
+  padding-top: 5px;
+  overflow: scroll;
 }
 </style>
